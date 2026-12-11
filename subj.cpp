@@ -78,8 +78,9 @@ namespace
 
     public:
         Plant();
-        void Input();
-        void Print() const;
+        ItemType GetType() const override;
+        void Input() override;
+        void Print() const override;
     };
 
     class Fish : public Base
@@ -90,9 +91,10 @@ namespace
 
     public:
         Fish();
-        void Input();
-        void Print() const;
-        float GetLifeYears() const;
+        ItemType GetType() const override;
+        void Input() override;
+        void Print() const override;
+        float GetLifeYears() const override;
     };
 
     class Bird : public Base
@@ -105,8 +107,9 @@ namespace
 
     public:
         Bird();
-        void Input();
-        void Print() const;
+        ItemType GetType() const override;
+        void Input() override;
+        void Print() const override;
     };
 
     class Animal : public Base
@@ -116,17 +119,23 @@ namespace
 
     public:
         Animal();
-        void Input();
-        void Print() const;
+        ItemType GetType() const override;
+        void Input() override;
+        void Print() const override;
     };
 
-    Plant::Plant() : Base(itPlant), fruits(false)
+    Plant::Plant() : fruits(false)
     {
+    }
+
+    ItemType Plant::GetType() const
+    {
+        return itPlant;
     }
 
     void Plant::Input()
     {
-        InputBase();
+        Base::Input();
         life = inputFloat("Время жизни (в годах): ");
         kind = inputString("Тип растения (трава, кустарник и т.п.): ");
         reprod = inputString("Способ размножения: ");
@@ -135,20 +144,25 @@ namespace
 
     void Plant::Print() const
     {
-        PrintBase();
+        Base::Print();
         cout << "\tВремя жизни: " << life << " лет\n";
         cout << "\tТип растения: " << kind << "\n";
         cout << "\tСпособ размножения: " << reprod << "\n";
         cout << "\tПлоды: " << (fruits ? "да" : "нет") << "\n\n";
     }
 
-    Fish::Fish() : Base(itFish), in_days(false), salt(false)
+    Fish::Fish() : in_days(false), salt(false)
     {
+    }
+
+    ItemType Fish::GetType() const
+    {
+        return itFish;
     }
 
     void Fish::Input()
     {
-        InputBase();
+        Base::Input();
         in_days = input01("Единица времени жизни (1 - дни, 0 - годы): ");
         if (in_days) life = inputFloat("Время жизни (в днях): ");
         else life = inputFloat("Время жизни (в годах): ");
@@ -157,7 +171,7 @@ namespace
 
     void Fish::Print() const
     {
-        PrintBase();
+        Base::Print();
         cout << "\tВремя жизни: " << life << " " << (in_days ? "дн." : "лет") << "\n";
         cout << "\tВода: " << (salt ? "соленая" : "пресная") << "\n\n";
     }
@@ -167,13 +181,18 @@ namespace
         return in_days ? (life / 365.0f) : life;
     }
 
-    Bird::Bird() : Base(itBird), eggs(0), fly(false), swim_top(false), swim_sub(false)
+    Bird::Bird() : eggs(0), fly(false), swim_top(false), swim_sub(false)
     {
+    }
+
+    ItemType Bird::GetType() const
+    {
+        return itBird;
     }
 
     void Bird::Input()
     {
-        InputBase();
+        Base::Input();
         life = inputFloat("Время жизни (в годах): ");
         eggs = inputInt("Среднее количество яиц в кладке: ");
         fly = input01("Умение летать (1 - да, 0 - нет): ");
@@ -183,7 +202,7 @@ namespace
 
     void Bird::Print() const
     {
-        PrintBase();
+        Base::Print();
         cout << "\tВремя жизни: " << life << " лет\n";
         cout << "\tЯиц в кладке: " << eggs << "\n";
         cout << "\tЛетает: " << (fly ? "да" : "нет")
@@ -191,49 +210,32 @@ namespace
              << " | Под водой: " << (swim_sub ? "да" : "нет") << "\n\n";
     }
 
-    Animal::Animal() : Base(itAnimal)
+    Animal::Animal()
     {
+    }
+
+    ItemType Animal::GetType() const
+    {
+        return itAnimal;
     }
 
     void Animal::Input()
     {
-        InputBase();
+        Base::Input();
         life = inputFloat("Время жизни (в годах): ");
         food = inputString("Тип корма: ");
     }
 
     void Animal::Print() const
     {
-        PrintBase();
+        Base::Print();
         cout << "\tВремя жизни: " << life << " лет\n";
         cout << "\tТип корма: " << food << "\n\n";
     }
 }
 
-Base::Base(ItemType t) : type(t), temp(0.0f), hum(0.0f), life(0.0f), rep_age(0.0f)
+Base::Base() : temp(0.0f), hum(0.0f), life(0.0f), rep_age(0.0f)
 {
-}
-
-void Base::InputBase()
-{
-    name = inputString("Наименование: ");
-    area = inputString("Ареал обитания: ");
-    temp = inputFloat("Температура содержания: ");
-    hum = inputFloat("Влажность: ");
-    rep_age = inputFloat("Репродуктивный возраст: ");
-}
-
-void Base::PrintBase() const
-{
-    cout << "\tНаименование: " << name << "\n";
-    cout << "\tАреал обитания: " << area << "\n";
-    cout << "\tТемпература: " << temp << " | Влажность: " << hum << "\n";
-    cout << "\tРепродуктивный возраст: " << rep_age << "\n";
-}
-
-ItemType Base::GetType() const
-{
-    return type;
 }
 
 const string& Base::GetName() const
@@ -243,62 +245,25 @@ const string& Base::GetName() const
 
 float Base::GetLifeYears() const
 {
-    switch (type)
-    {
-        case itFish:
-            return static_cast<const Fish*>(this)->GetLifeYears();
-        default:
-            return life;
-    }
+    return life;
 }
 
 void Base::Input()
 {
-    switch (type)
-    {
-        case itPlant:
-            static_cast<Plant*>(this)->Input();
-            break;
-        case itFish:
-            static_cast<Fish*>(this)->Input();
-            break;
-        case itBird:
-            static_cast<Bird*>(this)->Input();
-            break;
-        case itAnimal:
-            static_cast<Animal*>(this)->Input();
-            break;
-        default:
-            cout << "Ошибка: неизвестный тип объекта.\n";
-            break;
-    }
+    name = inputString("Наименование: ");
+    area = inputString("Ареал обитания: ");
+    temp = inputFloat("Температура содержания: ");
+    hum = inputFloat("Влажность: ");
+    rep_age = inputFloat("Репродуктивный возраст: ");
 }
 
 void Base::Print() const
 {
-    if (type <= itNone || type > itAnimal)
-    {
-        cout << "Ошибка: неизвестный тип объекта.\n";
-        return;
-    }
-    cout << TypeName[type] << ":\n";
-    switch (type)
-    {
-        case itPlant:
-            static_cast<const Plant*>(this)->Print();
-            break;
-        case itFish:
-            static_cast<const Fish*>(this)->Print();
-            break;
-        case itBird:
-            static_cast<const Bird*>(this)->Print();
-            break;
-        case itAnimal:
-            static_cast<const Animal*>(this)->Print();
-            break;
-        default:
-            break;
-    }
+    cout << TypeName[GetType()] << ":\n";
+    cout << "\tНаименование: " << name << "\n";
+    cout << "\tАреал обитания: " << area << "\n";
+    cout << "\tТемпература: " << temp << " | Влажность: " << hum << "\n";
+    cout << "\tРепродуктивный возраст: " << rep_age << "\n";
 }
 
 Base* Base::Create(ItemType t)
