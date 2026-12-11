@@ -19,7 +19,6 @@ extern const std::vector<std::string> TypeName;
 class Base : public Item
 {
 protected:
-    ItemType type;
     std::string name;
     std::string area;
     float temp;
@@ -27,18 +26,15 @@ protected:
     float life;
     float rep_age;
 
-    void InputBase();
-    void PrintBase() const;
-
 public:
-    Base(ItemType t = itNone);
+    Base();
 
-    ItemType GetType() const;
-    const std::string& GetName() const;
-    float GetLifeYears() const;
+    virtual ItemType GetType() const = 0;
+    virtual const std::string& GetName() const;
+    virtual float GetLifeYears() const;
 
-    void Input();
-    void Print() const;
+    virtual void Input();
+    virtual void Print() const;
 
     static Base* Create(ItemType t);
 };
