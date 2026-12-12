@@ -36,6 +36,10 @@ public:
     virtual void Input();
     virtual void Print() const;
 
+    int operator>(const Base& other) const;
+    int operator>=(float val) const;
+    int operator<=(float val) const;
+
     static Base* Create(ItemType t);
 };
 
@@ -47,6 +51,9 @@ private:
     Base* CreateObj() const;
 
 public:
+    Base& operator[](int ind);
+    const Base& operator[](int ind) const;
+
     void Print() const;
     void PrintType(ItemType t) const;
     void Sort();
