@@ -94,7 +94,15 @@ namespace
         ItemType GetType() const override;
         void Input() override;
         void Print() const override;
-        float GetLifeYears() const override;
+
+        float GetLifeYears() const override
+        {
+            if (in_days)
+            {
+                return life / 365.0f;
+            }
+            return Base::GetLifeYears();
+        }
     };
 
     class Bird : public Base
@@ -174,11 +182,6 @@ namespace
         Base::Print();
         cout << "\tВремя жизни: " << life << " " << (in_days ? "дн." : "лет") << "\n";
         cout << "\tВода: " << (salt ? "соленая" : "пресная") << "\n\n";
-    }
-
-    float Fish::GetLifeYears() const
-    {
-        return in_days ? (life / 365.0f) : life;
     }
 
     Bird::Bird() : eggs(0), fly(false), swim_top(false), swim_sub(false)
