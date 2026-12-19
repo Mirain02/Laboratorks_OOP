@@ -1,5 +1,6 @@
 #include <iostream>
 #include <limits>
+#include <stdexcept>
 #include <string>
 #include <vector>
 #include "subj.h"
@@ -269,6 +270,21 @@ void Base::Print() const
     cout << "\tРепродуктивный возраст: " << rep_age << "\n";
 }
 
+int Base::operator>(const Base& other) const
+{
+    return GetName() > other.GetName();
+}
+
+int Base::operator>=(float val) const
+{
+    return GetLifeYears() >= val;
+}
+
+int Base::operator<=(float val) const
+{
+    return GetLifeYears() <= val;
+}
+
 Base* Base::Create(ItemType t)
 {
     switch (t)
@@ -284,6 +300,26 @@ Base* Base::Create(ItemType t)
         default:
             return nullptr;
     }
+}
+
+Base& SubjList::operator[](int ind)
+{
+    Item* item = GetItem(ind);
+    if (item == nullptr)
+    {
+        throw out_of_range("Индекс выходит за пределы списка");
+    }
+    return *static_cast<Base*>(item);
+}
+
+const Base& SubjList::operator[](int ind) const
+{
+    Item* item = GetItem(ind);
+    if (item == nullptr)
+    {
+        throw out_of_range("Индекс выходит за пределы списка");
+    }
+    return *static_cast<const Base*>(item);
 }
 
 void SubjList::PrintAddresses() const
@@ -384,13 +420,11 @@ void SubjList::Sort()
     int n = Count();
     for (int i = 0; i < n - 1; i++)
     {
-        for (int j = 0; j < n - 1 - i; j++)
+        for (int j = i + 1; j < n; j++)
         {
-            Base* a = static_cast<Base*>(GetItem(j));
-            Base* b = static_cast<Base*>(GetItem(j + 1));
-            if (a->GetName() > b->GetName())
+            if ((*this)[i] > (*this)[j])
             {
-                Insert(Remove(j + 1), j);
+                Insert(Remove(j), i);
             }
         }
     }
@@ -399,14 +433,13 @@ void SubjList::Sort()
 void SubjList::Find(float minVal, float maxVal) const
 {
     bool found = false;
-    for (Item* p = Head(); p != nullptr; p = p->Next())
+    int n = Count();
+    for (int i = 0; i < n; i++)
     {
-        Base* b = static_cast<Base*>(p);
-        float years = b->GetLifeYears();
-        if (years >= minVal && years <= maxVal)
+        if ((*this)[i] >= minVal && (*this)[i] <= maxVal)
         {
             found = true;
-            b->Print();
+            (*this)[i].Print();
         }
     }
     if (!found)
