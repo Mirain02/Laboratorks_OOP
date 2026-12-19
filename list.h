@@ -14,7 +14,7 @@ private:
 
 public:
     Item();
-    ~Item();
+    virtual ~Item();
 
     Item* Prev() const;
     Item* Next() const;
